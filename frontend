@@ -1,0 +1,107 @@
+import streamlit as st
+import pandas as pd
+import Backend.py
+import uuid
+from datetime import date
+
+# Set page configuration
+st.set_page_config(
+    page_title="Finance: Revenue & Expense Tracker 💰",
+    page_icon="📈",
+    layout="wide"
+)
+
+def display_transactions(transactions, sort_by):
+    """Displays transactions in a DataFrame."""
+    if transactions:
+        df = pd.DataFrame(transactions, columns=['transaction_id', 'transaction_date', 'description', 'amount', 'type'])
+        
+        # Format the 'amount' column to display as currency
+        df['amount'] = df['amount'].apply(lambda x: f"${x:,.2f}")
+        df['transaction_date'] = pd.to_datetime(df['transaction_date']).dt.date
+
+        if sort_by:
+            df = df.sort_values(by=sort_by, ascending=True)
+
+        st.dataframe(df, use_container_width=True, hide_index=True)
+    else:
+        st.info("No transactions found.")
+
+def create_transaction_form():
+    """Displays a form for creating new transactions."""
+    with st.expander("➕ Add New Transaction"):
+        with st.form("new_transaction_form"):
+            transaction_date = st.date_input("Date", date.today())
+            transaction_type = st.selectbox("Type", ["Revenue", "Expense"])
+            description = st.text_input("Description", placeholder="e.g., Sales, Rent, Supplies")
+            amount = st.number_input("Amount", min_value=0.01, format="%.2f")
+            submitted = st.form_submit_button("Add Transaction")
+
+            if submitted:
+                new_transaction = {
+                    'id': str(uuid.uuid4()),  # Unique ID for the transaction
+                    'date': transaction_date,
+                    'description': description,
+                    'amount': amount,
+                    'type': transaction_type
+                }
+                backend_fin.create_transaction(new_transaction)
+                st.success("Transaction added successfully!")
+                st.rerun()
+
+def main():
+    """Main function to run the Streamlit application."""
+    st.title("Finance: Revenue & Expense Tracker 💰")
+    st.markdown("A quick overview of your business's financial health.")
+
+    # Ensure the table exists
+    Backend.create_table()
+
+    # --- Aggregation Metrics & Business Insights ---
+    st.header("📊 Financial Snapshot")
+    
+    aggregates = backend_fin.get_aggregates()
+    net_income = backend_fin.get_net_income()
+
+    if aggregates:
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            st.metric(label="Total Transactions", value=aggregates['total_count'])
+        with col2:
+            st.metric(label="Total Revenue", value=f"${aggregates['total_revenue']:,.2f}")
+        with col3:
+            st.metric(label="Total Expenses", value=f"${aggregates['total_expenses']:,.2f}")
+        with col4:
+            st.metric(label="Net Income", value=f"${net_income:,.2f}", delta=f"Net Income")
+    
+    st.markdown("---")
+
+    # --- CRUD Operations: READ & Filtering ---
+    st.header("📋 All Transactions")
+    
+    # Filtering and Sorting controls
+    col_filter, col_sort = st.columns([1, 1])
+    with col_filter:
+        transaction_type_filter = st.selectbox("Filter by Type", ["All", "Revenue", "Expense"])
+    with col_sort:
+        sort_by = st.selectbox("Sort by", ["None", "amount", "transaction_date"])
+
+    # Read transactions based on filters and sorting
+    transactions = backend.read_transactions(
+        transaction_type=transaction_type_filter if transaction_type_filter != "All" else None,
+        sort_by=sort_by if sort_by != "None" else None
+    )
+
+    display_transactions(transactions, sort_by if sort_by != "None" else None)
+    
+    st.markdown("---")
+    
+    # --- CRUD Operations: CREATE ---
+    create_transaction_form()
+
+    # Note: Update and Delete functionality would follow a similar pattern,
+    # requiring user input (e.g., a unique ID) to target a specific record.
+    # For this task, the focus is on the Read/Filter/Sort/Aggregate requirements.
+
+if __name__ == "__main__":
+    main()
