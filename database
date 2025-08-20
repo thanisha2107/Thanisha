@@ -1,0 +1,24 @@
+CREATE TABLE transactions (
+    transaction_id VARCHAR(255) PRIMARY KEY,
+    transaction_date DATE NOT NULL,
+    description TEXT,
+    amount DECIMAL(10, 2) NOT NULL,
+    type VARCHAR(20) -- 'Revenue' or 'Expense'
+);
+
+INSERT INTO transactions (transaction_id, transaction_date, description, amount, type) VALUES
+('TRX001', '2025-08-01', 'Software sales', 5000.00, 'Revenue'),
+('TRX002', '2025-08-02', 'Office supplies', 150.75, 'Expense'),
+('TRX003', '2025-08-03', 'Consulting services', 1200.00, 'Revenue'),
+('TRX004', '2025-08-04', 'Rent payment', 2500.00, 'Expense'),
+('TRX005', '2025-08-05', 'Website maintenance', 50.00, 'Expense'),
+('TRX006', '2025-08-06', 'Product sales', 750.50, 'Revenue'),
+('TRX007', '2025-08-07', 'Employee salaries', 8000.00, 'Expense'),
+('TRX008', '2025-08-08', 'Marketing campaign', 600.00, 'Expense'),
+('TRX009', '2025-08-09', 'Subscription revenue', 250.00, 'Revenue'),
+('TRX010', '2025-08-10', 'Utility bill', 300.25, 'Expense'),
+('TRX011', '2025-08-11', 'Partnership fee', 1000.00, 'Revenue'),
+('TRX012', '2025-08-12', 'Travel expenses', 450.00, 'Expense'),
+('TRX013', '2025-08-13', 'Customer payment', 950.00, 'Revenue'),
+('TRX014', '2025-08-14', 'Advertising spend', 750.00, 'Expense'),
+('TRX015', '2025-08-15', 'Hosting fees', 120.00, 'Expense');
